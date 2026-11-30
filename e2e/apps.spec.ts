@@ -66,15 +66,61 @@ async function stored(page: Page, key: string): Promise<unknown> {
   return JSON.parse(text === null || text === "" ? "null" : text);
 }
 
-// Spec: APP-1, APP-2, APP-3, APP-4, APP-7
-test("apps from your repositories are a section of their own, with updates first", async ({ page }) => {
+test.describe("in a desktop browser on Linux", () => {
+  test.use({ userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36" });
+
+  // Spec: APP-10, APP-11, APP-12
+  test("Apps is home: a launcher with this device's builds first and the rest greyed out", async ({ page }) => {
+    const errors = trackErrors(page);
+    await open(page, "/");
+    await expect(page).toHaveURL(/#\/apps$/);
+    await expect(screenTitle(page)).toHaveText("Apps");
+    const navigation = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    await expect(navigation.getByRole("button")).toHaveText(["Apps", "Repos", "Orgs", "You", "Settings"]);
+
+    // The browser runs on Linux here: only acme/workbench has a build for it.
+    const screen = activeScreen(page);
+    const ready = screen.getByRole("group", { name: "Apps for Linux" });
+    await expect(ready.locator(".launcher-label")).toHaveText(["workbench"]);
+    await expect(screen.locator(".group-header")).toHaveText("Not built for Linux · 3");
+    const elsewhere = screen.getByRole("group", { name: "Not built for Linux" });
+    await expect(elsewhere.locator(".launcher-tile.unavailable .launcher-label")).toHaveText(["ledger", "notes", "rocket"]);
+    await expect(screen).not.toContainText("website");
+    await expect(screen).not.toContainText("dotfiles");
+    // Installed apps and updates are an Android matter.
+    await expect(screen.getByRole("link", { name: "Installed apps and updates" })).toHaveCount(0);
+
+    // A greyed-out app opens its repository; an available one its release.
+    await elsewhere.getByRole("link", { name: "ledger, not built for Linux" }).click();
+    await expect(screenTitle(page)).toHaveText("ledger");
+    await page.goBack();
+    await ready.getByRole("link", { name: "workbench" }).click();
+    await expect(screenTitle(page)).toHaveText("Rocket 2.0");
+    expect(errors).toEqual([]);
+  });
+});
+
+// Spec: APP-11, APP-12
+test("on the phone, installed apps open from the launcher", async ({ page }) => {
   const errors = trackErrors(page);
   await fakePhone(page);
-  await open(page, "/repos");
-  const navigation = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-  await expect(navigation.getByRole("button")).toHaveText(["Repos", "Orgs", "Apps", "You", "Settings"]);
-  await navigation.getByRole("button", { name: "Apps", exact: true }).click();
-  await expect(screenTitle(page)).toHaveText("Apps");
+  await open(page, "/apps");
+  const screen = activeScreen(page);
+  await expect(screen.getByRole("group", { name: "Apps for Android" }).locator(".launcher-label")).toHaveText(["Notes", "Rocket"]);
+  await expect(screen.getByRole("group", { name: "Not built for Android" }).locator(".launcher-label")).toHaveText(["ledger", "workbench"]);
+  await screen.getByRole("button", { name: "Open Notes" }).click();
+  expect(strings.parse(await stored(page, "launched"))).toEqual(["dev.octocat.notes"]);
+  await screen.getByRole("link", { name: "Installed apps and updates" }).click();
+  await expect(screenTitle(page)).toHaveText("Installed apps");
+  expect(errors).toEqual([]);
+});
+
+// Spec: APP-1, APP-2, APP-3, APP-4, APP-7
+test("installed apps from your repositories have a page of their own, with updates first", async ({ page }) => {
+  const errors = trackErrors(page);
+  await fakePhone(page);
+  await open(page, "/apps/installed");
+  await expect(screenTitle(page)).toHaveText("Installed apps");
 
   const screen = activeScreen(page);
   await expect(screen.locator(".group-header")).toHaveText(["Updates · 1", "Installed · 1"]);
@@ -98,7 +144,7 @@ test("apps from your repositories are a section of their own, with updates first
 // Spec: APP-5, APP-6
 test("one tap downloads the newest build and installs it once downloaded", async ({ page }) => {
   await fakePhone(page);
-  await open(page, "/apps");
+  await open(page, "/apps/installed");
   const screen = activeScreen(page);
   await screen.getByRole("button", { name: "Update Rocket" }).click();
   await expect.poll(async () => stored(page, "downloads")).toEqual(["rocket-v2.0.0.apk"]);
@@ -129,17 +175,16 @@ test("one tap downloads the newest build and installs it once downloaded", async
 });
 
 // Spec: APP-1
-test("without the Android app there's no Apps section, and its page says why", async ({ page }) => {
-  await open(page, "/apps");
+test("without the Android app, the installed apps page says why", async ({ page }) => {
+  await open(page, "/apps/installed");
   await expect(activeScreen(page)).toContainText("Apps live on your phone");
-  await expect(page.getByRole("navigation", { name: "Main" }).filter({ visible: true }).getByRole("button")).toHaveText(["Repos", "Orgs", "You", "Settings"]);
 });
 
 // Spec: APP-9
 test("a build of an app on its way shows under it, and opens its run", async ({ page }) => {
   const errors = trackErrors(page);
   await fakePhone(page);
-  await open(page, "/apps");
+  await open(page, "/apps/installed");
   const screen = activeScreen(page);
   const builds = screen.locator(".app-build");
   // Notes' Android workflow is building on main (not the run on another branch); Rocket has nothing on its way.

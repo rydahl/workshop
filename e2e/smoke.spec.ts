@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { open, screenTitle, trackErrors } from "./helpers";
 
 const SCREENS: [string, string | RegExp][] = [
-  ["/", "Repositories"],
+  ["/", "Apps"],
+  ["/apps", "Apps"],
+  ["/apps/installed", "Installed apps"],
   ["/pulls", "Pull requests"],
   ["/notifications", "Inbox"],
   ["/repos", "Repositories"],

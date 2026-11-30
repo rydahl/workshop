@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 
 /**
  * The apps installed on the device, and installing downloaded APKs through
- * Android's PackageInstaller, so Better GitHub becomes their installer of
+ * Android's PackageInstaller, so Workshop becomes their installer of
  * record. On Android 12+ that lets later updates of those apps install without
  * a confirmation dialog (USER_ACTION_NOT_REQUIRED; Android decides).
  *

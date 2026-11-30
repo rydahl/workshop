@@ -23,7 +23,7 @@ for (const viewport of [{ width: 768, height: 1024 }, { width: 1280, height: 800
 
     test("navigation stays beside the content on root and detail screens", async ({ page }) => {
       const errors = trackErrors(page);
-      await open(page, "/");
+      await open(page, "/repos");
       const navigation = page.getByRole("navigation", { name: "Main" });
       await expect(navigation).toBeVisible();
       const rail = await boxOf(navigation);
@@ -33,7 +33,7 @@ for (const viewport of [{ width: 768, height: 1024 }, { width: 1280, height: 800
       await expectWithinViewport(page, navigation);
       await expect(page.locator(".tabbar")).toBeHidden();
       await expect(screenTitle(page)).toHaveText("Repositories");
-      await expect(navigation.getByRole("button")).toHaveText(["Repos", "Orgs", "You", "Settings"]);
+      await expect(navigation.getByRole("button")).toHaveText(["Apps", "Repos", "Orgs", "You", "Settings"]);
 
       await activeScreen(page).locator("a.row").first().tap();
       await expect(screenTitle(page)).toHaveText("rocket");

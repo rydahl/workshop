@@ -1,4 +1,4 @@
-# Better GitHub
+# Workshop
 
 A fast GitHub client for Android phones and tablets and for the desktop (macOS, Windows, Linux), built around your repositories with [Tauri 2](https://tauri.app), React and Rust.
 
@@ -34,15 +34,15 @@ A fast GitHub client for Android phones and tablets and for the desktop (macOS, 
 **Releases**
 - Every repository has a *Releases* tab, and its Overview shows the latest release. A release shows its notes, tag and assets.
 - Tap an asset, or the source code as zip or tar.gz, to download it. Android's download manager saves it with a progress notification; the release page also shows progress and an **Open** action once it finishes. Download references survive navigation and app restarts, so opening the release again doesn't download a second copy. This works for private repositories too.
-- Opening an APK launches Android's installer. If Android first asks to allow installs from Better GitHub, grant that permission, return to the release and tap **Open** again. Failed or deleted downloads can be retried, and a separate download button lets you fetch another copy.
+- Opening an APK launches Android's installer. If Android first asks to allow installs from Workshop, grant that permission, return to the release and tap **Open** again. Failed or deleted downloads can be retried, and a separate download button lets you fetch another copy.
 
 **Apps** (Android)
-- The *Apps* section lists the apps on your phone that come from your repositories: any repository you can see that publishes an APK, on its latest release or, failing that, on its newest release with one (prereleases included, since rolling builds are often published as one; drafts never count). Apps are matched by the package name the repository's build files declare (Tauri's `identifier`, Gradle's `applicationId`, Expo's `package` or Capacitor's `appId`), or because you installed them from a release in Better GitHub. No other installed app is shown.
+- The *Apps* section lists the apps on your phone that come from your repositories: any repository you can see that publishes an APK, on its latest release or, failing that, on its newest release with one (prereleases included, since rolling builds are often published as one; drafts never count). Apps are matched by the package name the repository's build files declare (Tauri's `identifier`, Gradle's `applicationId`, Expo's `package` or Capacitor's `appId`), or because you installed them from a release in Workshop. No other installed app is shown.
 - Apps with a newer build come first. A newer build is an APK uploaded after the app was last installed on the phone, so rolling `latest` releases that replace one APK work as well as versioned tags.
 - A build on its way shows under the app (*Building · Android · 4m*), as does a failed one, and opens the run. The workflow is the one that was running when the release's APK was uploaded, so CI and pull request runs don't count. When the build finishes, the app checks the release again and the update appears.
 - **Update** downloads the APK and installs it as soon as the download finishes; *Update all* does every one. Up-to-date apps have an *Open* button, and each app links to its latest release.
-- APKs install through Android's PackageInstaller, with Better GitHub as the app's installer (from Apps and from release pages alike). From Android 12, Android may then install later updates of those apps without asking. The first install, and apps first installed some other way, still show Android's confirmation. A build signed with a different key than the installed app can't update it.
-- Listing installed apps needs Android's `QUERY_ALL_PACKAGES` permission. It is granted at install time, and Better GitHub isn't on Google Play, whose policy restricts it.
+- APKs install through Android's PackageInstaller, with Workshop as the app's installer (from Apps and from release pages alike). From Android 12, Android may then install later updates of those apps without asking. The first install, and apps first installed some other way, still show Android's confirmation. A build signed with a different key than the installed app can't update it.
+- Listing installed apps needs Android's `QUERY_ALL_PACKAGES` permission. It is granted at install time, and Workshop isn't on Google Play, whose policy restricts it.
 
 **Browse without signing in**
 - *Browse without signing in* on the sign-in screen opens a guest mode: add GitHub users and organizations to a list, and the app shows their public repositories, newest first, with a filter per profile.
@@ -414,11 +414,11 @@ Open this link on your phone or tablet and install the APK (Android asks you to 
 
 **<https://github.com/madsbuch/better-github/releases/download/latest/better-github.apk>**
 
-If GitHub's own app is installed, Android may open github.com links in it instead of downloading the file. Paste the link into your browser's address bar instead. The installed app is called **Better GitHub**, and its navigation reads *Repos · You* — along the bottom on phones and in a side rail on tablets.
+If GitHub's own app is installed, Android may open github.com links in it instead of downloading the file. Paste the link into your browser's address bar instead. The installed app is called **Workshop**, and its navigation reads *Repos · You* — along the bottom on phones and in a side rail on tablets.
 
 Every push to `main` rebuilds the APK and replaces it in the [`latest` release](https://github.com/madsbuch/better-github/releases/tag/latest), so the link always serves the newest build. Each build gets a higher Android `versionCode`, so a newer APK installs as an update and keeps your sign-in. Builds of other branches and pull requests are attached to their **Android** workflow run as the `better-github-apk` artifact.
 
-Better GitHub updates existing GitHub Commander installations in place. The application ID, signing key and stored data are unchanged, and the old `gh-commander.apk` download link continues to serve the current build.
+Workshop updates existing GitHub Commander installations in place. The application ID, signing key and stored data are unchanged, and the old `gh-commander.apk` download link continues to serve the current build.
 
 ### Signing
 
@@ -444,7 +444,7 @@ release, at `https://github.com/madsbuch/better-github/releases/download/latest/
 | Windows | `better-github-windows-x64-setup.exe` |
 | Linux | `better-github-linux-x86_64.AppImage` or `better-github-linux-amd64.deb` |
 
-On a Mac, open the disk image and drag *Better GitHub* to Applications. The
+On a Mac, open the disk image and drag *Workshop* to Applications. The
 builds aren't signed with a paid certificate, so the first launch needs a
 confirmation: on a Mac in System Settings > Privacy & Security > *Open Anyway*,
 on Windows under *More info* > *Run anyway*. To have CI sign and notarize the
@@ -467,8 +467,8 @@ On a desktop the app is used with a mouse and a keyboard:
 | `/` or `⌘K` | Search |
 | `⌘[` or `⌥←`, `⌘]` or `⌥→` (and the mouse's back and forward buttons) | Back, forward |
 | `⌘R` | Refresh the screen's data |
-| `⌘1`, `⌘2`, `⌘3` | Repositories, organizations, your profile |
-| `⌘,` or `⌘4` | Settings |
+| `⌘1`, `⌘2`, `⌘3`, `⌘4` | Apps, repositories, organizations, your profile |
+| `⌘,` or `⌘5` | Settings |
 | `Esc` | Close the dialog or menu on top |
 
 Elsewhere `Ctrl` takes the place of `⌘` and `Alt` of `⌥`. *Settings › Keyboard

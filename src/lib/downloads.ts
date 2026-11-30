@@ -200,7 +200,7 @@ export function useDownload(target: DownloadTarget, file: DownloadFile) {
       result = parsed.success ? parsed.data : "failed";
     }
     const messages: Record<Exclude<OpenResult, "opened">, string> = {
-      permission_required: "Allow Better GitHub to install apps in Android Settings, then return and tap Open again.",
+      permission_required: "Allow Workshop to install apps in Android Settings, then return and tap Open again.",
       not_ready: "This download isn't finished yet.",
       missing: "The downloaded file was moved or deleted. Download it again.",
       no_handler: "No installed app can open this file. It is saved in Downloads.",
@@ -230,7 +230,7 @@ export function useDownload(target: DownloadTarget, file: DownloadFile) {
     busy: start.isPending || inProgress(status) || (id !== null && status === null && manager() !== undefined) || installer.busy,
     complete: status?.status === "successful",
     retry: status?.status === "failed" || status?.status === "missing",
-    /** Installed through Better GitHub just now (APKs only). */
+    /** Installed through Workshop just now (APKs only). */
     installed: installer.installed,
     message: installer.message ?? hint ?? progress,
   };

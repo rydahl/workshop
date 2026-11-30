@@ -284,7 +284,7 @@ pub fn run() {
     #[cfg(desktop)]
     let app = app.plugin(tauri_plugin_window_state::Builder::default().build());
     if let Err(error) = app.run(tauri::generate_context!()) {
-        eprintln!("error while running Better GitHub: {error}");
+        eprintln!("error while running Workshop: {error}");
         std::process::exit(1);
     }
 }

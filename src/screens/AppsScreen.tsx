@@ -63,7 +63,7 @@ export function AppsScreen() {
   const refresh = () => Promise.all([repos.refetch(), ...releases.map((result) => result.refetch()), ...runs.map((result) => result.refetch())]);
 
   return (
-    <Screen title="Apps" onRefresh={supported && !guest ? refresh : undefined}>
+    <Screen title="Installed apps" onRefresh={supported && !guest ? refresh : undefined}>
       {!supported ? (
         <EmptyState icon={<AppsIcon size={32} />} title="Apps live on your phone">
           In the Android app, this lists the apps you have installed from your repositories' releases, and updates them.
@@ -171,7 +171,7 @@ function AppsHint() {
   return (
     <>
       An app shows up here when its repository publishes an APK in a release, and the repository's build files name the app or you installed it from a
-      release in Better GitHub.
+      release in Workshop.
     </>
   );
 }

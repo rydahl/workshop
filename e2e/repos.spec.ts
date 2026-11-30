@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { activeScreen, open, screenTitle, trackErrors } from "./helpers";
 
-test("startup opens repositories and keeps account-wide lists under You", async ({ page }) => {
+test("repositories are a tab, and account-wide lists are under You", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await open(page, "/repos");
   await expect(screenTitle(page)).toHaveText("Repositories");
-  await expect(page).toHaveURL(/#\/repos$/);
   await expect(activeScreen(page).getByRole("button", { name: "Back", exact: true })).toHaveCount(0);
   const navigation = page.getByRole("navigation", { name: "Main" });
-  await expect(navigation.getByRole("button")).toHaveText(["Repos", "Orgs", "You", "Settings"]);
+  await expect(navigation.getByRole("button")).toHaveText(["Apps", "Repos", "Orgs", "You", "Settings"]);
 
   await navigation.getByRole("button", { name: "You", exact: true }).click();
   await activeScreen(page).getByRole("link", { name: "All pull requests" }).click();
@@ -27,7 +26,7 @@ test("startup opens repositories and keeps account-wide lists under You", async 
 
 test("repository overview leads to reviews, releases and retrying builds", async ({ page }) => {
   const errors = trackErrors(page);
-  await open(page, "/");
+  await open(page, "/repos");
   await activeScreen(page).locator("a.row").first().click();
   await expect(screenTitle(page)).toHaveText("rocket");
   const screen = activeScreen(page);

@@ -118,7 +118,7 @@ test("APK permission, missing files, and failed downloads have a recovery action
   const openFile = screen.getByRole("button", { name: "Open rocket-v2.0.0.apk", exact: true });
   await page.evaluate(() => sessionStorage.setItem("open-result", "permission_required"));
   await openFile.click();
-  await expect(screen.getByRole("status")).toContainText("Allow Better GitHub to install apps");
+  await expect(screen.getByRole("status")).toContainText("Allow Workshop to install apps");
   await page.evaluate(() => { sessionStorage.removeItem("open-result"); window.dispatchEvent(new Event("focus")); });
   await openFile.click();
   await expect(screen.getByRole("status")).toContainText("Downloaded");
@@ -178,7 +178,7 @@ test("signing out prevents a pending URL request from starting a download", asyn
   await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Settings", exact: true }).click();
   await activeScreen(page).getByRole("link", { name: /Account/ }).click();
   await activeScreen(page).getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Better GitHub", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Workshop", exact: true })).toBeVisible();
   await page.evaluate(async () => {
     const finish = window.finishDownloadUrl;
     if (finish === undefined) throw new Error("No download link was requested");

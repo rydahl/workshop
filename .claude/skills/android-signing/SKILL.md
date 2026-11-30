@@ -1,6 +1,6 @@
 ---
 name: android-signing
-description: Create or replace Better GitHub's Android signing key and the GitHub Actions secrets CI signs with. Use when setting up signing for the first time, when builds warn "ANDROID_KEYSTORE is not set", when the key is lost or must be rotated, or when doing local release builds.
+description: Create or replace Workshop's Android signing key and the GitHub Actions secrets CI signs with. Use when setting up signing for the first time, when builds warn "ANDROID_KEYSTORE is not set", when the key is lost or must be rotated, or when doing local release builds.
 ---
 
 # Android signing
@@ -47,7 +47,7 @@ mkdir -p "$(dirname "$KEYSTORE")"
 keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storetype PKCS12 \
   -storepass:env STORE_PASSWORD -keypass:env STORE_PASSWORD \
   -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10000 \
-  -dname "CN=Better GitHub" >/dev/null
+  -dname "CN=Workshop" >/dev/null
 chmod 600 "$KEYSTORE"
 
 base64 < "$KEYSTORE" | tr -d '\n' | gh secret set ANDROID_KEYSTORE -R "$REPO"

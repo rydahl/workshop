@@ -48,8 +48,10 @@ export const to = {
   notifications: (filter?: NotificationsFilter) => linkOptions({ to: "/notifications", search: { filter } }),
   repos: (tab?: "starred") => linkOptions({ to: "/repos", search: { tab } }),
   orgs: () => linkOptions({ to: "/orgs" }),
-  /** The apps on this phone that come from the user's repositories (Android only). */
+  /** Home: a launcher with the apps built from the user's repositories. */
   apps: () => linkOptions({ to: "/apps" }),
+  /** The apps on this phone that come from the user's repositories, and their updates (Android only). */
+  installedApps: () => linkOptions({ to: "/apps/installed" }),
   profile: () => linkOptions({ to: "/profile" }),
   /** Settings: its menu, or one of its pages. */
   settings: (section?: SettingsSection) =>

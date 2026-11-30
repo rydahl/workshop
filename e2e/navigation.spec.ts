@@ -58,7 +58,7 @@ test("picking a branch in the sheet switches the ref", async ({ page }) => {
 
 test("bottom tabs switch root screens and keep back working", async ({ page }) => {
   const errors = trackErrors(page);
-  await open(page, "/");
+  await open(page, "/repos");
   await expect(screenTitle(page)).toHaveText("Repositories");
   await page.locator(".tabbar").getByRole("button", { name: "You" }).click();
   await expect(screenTitle(page)).toHaveText("You");

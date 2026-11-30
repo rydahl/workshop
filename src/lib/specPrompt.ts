@@ -321,7 +321,7 @@ export function specLlmsText(): string {
 
 > A spec says what a product is meant to do. It is a \`${SPEC_DIR}\` folder at the root of a repository: one JSON file per part of the product, all following one schema, each with requirements that can be checked against the product. This file is everything an agent needs to read, write and maintain one.
 
-The Better GitHub app shows a spec as an outline, compares two versions of it requirement by requirement, and reviews the spec changes of a pull request. The schema is also at ${SPEC_SCHEMA_URL}.`,
+The Workshop app shows a spec as an outline, compares two versions of it requirement by requirement, and reviews the spec changes of a pull request. The schema is also at ${SPEC_SCHEMA_URL}.`,
 
     ...formatSections(),
 
@@ -359,7 +359,7 @@ export function specPrompt({ repo, branch, current }: SpecPromptInput): string {
   const sections = [
     `${task}
 
-A spec says what the code is meant to do, in a form people and agents can read, review and compare: one JSON file per part of the product, each with requirements that can be checked against the code. The Better GitHub app shows it as an outline, and shows what a pull request changes in it, requirement by requirement.`,
+A spec says what the code is meant to do, in a form people and agents can read, review and compare: one JSON file per part of the product, each with requirements that can be checked against the code. The Workshop app shows it as an outline, and shows what a pull request changes in it, requirement by requirement.`,
 
     ...formatSections(),
 

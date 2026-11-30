@@ -81,7 +81,7 @@ export interface InstalledVersion {
   lastUpdated: number;
 }
 
-/** What was installed through Better GitHub, remembered per package. */
+/** What was installed through Workshop, remembered per package. */
 export interface InstalledBuild {
   assetId: number;
   versionCode: number;

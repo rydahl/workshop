@@ -197,7 +197,7 @@ export function LoginScreen() {
         <div>
           <h1>Confirm on GitHub</h1>
           <p style={{ marginTop: 8 }}>
-            Enter this code at <span className="mono">github.com/login/device</span> to let Better GitHub access your
+            Enter this code at <span className="mono">github.com/login/device</span> to let Workshop access your
             account.
           </p>
         </div>
@@ -227,7 +227,7 @@ export function LoginScreen() {
     <div className="login">
       <img className="login-logo" src="/icon.svg" alt="" />
       <div>
-        <h1>Better GitHub</h1>
+        <h1>Workshop</h1>
         <p style={{ marginTop: 8 }}>Review pull requests, triage your inbox and browse code on your phone or tablet.</p>
       </div>
 

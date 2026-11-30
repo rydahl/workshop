@@ -1124,7 +1124,8 @@ const NOT_FOUND = Symbol("not found");
 // The Apps section: acme/rocket names its app in android/app/build.gradle,
 // octocat/notes in tauri.conf.json and publishes it on a rolling "latest"
 // prerelease; acme/website has an APK only on a draft and octocat/dotfiles has
-// no release. e2e/apps.spec.ts fakes the phone (GhCommanderApps).
+// no release. acme/workbench is built for Linux and macOS, octocat/ledger for
+// Windows. e2e/apps.spec.ts fakes the phone (GhCommanderApps).
 
 const assetNames = (...names: string[]) => ({ nodes: names.map((name) => ({ name })) });
 const APP_REPOS = [
@@ -1151,6 +1152,27 @@ const APP_REPOS = [
     releases: { nodes: [{ tagName: "next", isDraft: true, isPrerelease: false, releaseAssets: assetNames("website.apk") }] },
   },
   { id: "R_dotfiles", name: "dotfiles", owner: { login: "octocat" }, latestRelease: null, releases: { nodes: [] } },
+  {
+    // A desktop app: a build for Linux and one for macOS, and none for phones.
+    id: "R_workbench",
+    name: "workbench",
+    owner: { login: "acme" },
+    latestRelease: { tagName: "v2.0.0", releaseAssets: assetNames("workbench-linux-x86_64.AppImage", "workbench-macos-arm64.dmg", "workbench.dmg.sig") },
+    releases: { nodes: [{ tagName: "v2.0.0", isDraft: false, isPrerelease: false, releaseAssets: assetNames("workbench-linux-x86_64.AppImage", "workbench-macos-arm64.dmg", "workbench.dmg.sig") }] },
+  },
+  {
+    // Built for Windows only, on an older release than its latest.
+    id: "R_ledger",
+    name: "ledger",
+    owner: { login: "octocat" },
+    latestRelease: { tagName: "v2.0.0", releaseAssets: assetNames("notes.md") },
+    releases: {
+      nodes: [
+        { tagName: "v2.0.0", isDraft: false, isPrerelease: false, releaseAssets: assetNames("notes.md") },
+        { tagName: "v1.4.2", isDraft: false, isPrerelease: false, releaseAssets: assetNames("ledger-windows-x64-setup.exe") },
+      ],
+    },
+  },
 ];
 
 const APP_BUILD_FILE_TEXT: Record<string, Record<string, string>> = {

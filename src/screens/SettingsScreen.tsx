@@ -63,7 +63,7 @@ function usePages(): Page[] {
     // The OAuth app only matters where the app signs in itself.
     backend.native ? { section: "sign-in", title: "GitHub sign-in", icon: KeyIcon, summary: "The OAuth app used to sign in" } : null,
     keyboard ? { section: "shortcuts", title: "Keyboard shortcuts", icon: KeyboardIcon, summary: `${SHORTCUTS.length} shortcuts` } : null,
-    { section: "about", title: "About", icon: InfoIcon, summary: version !== null ? `Better GitHub ${version}` : "Better GitHub" },
+    { section: "about", title: "About", icon: InfoIcon, summary: version !== null ? `Workshop ${version}` : "Workshop" },
   ];
   return pages.filter((page) => page !== null);
 }
@@ -372,7 +372,7 @@ function AboutPage() {
   const version = useVersion();
   return (
     <>
-      <Row title={`Better GitHub${version !== null && version !== "" ? ` ${version}` : ""}`}>A fast, review-focused GitHub client.</Row>
+      <Row title={`Workshop${version !== null && version !== "" ? ` ${version}` : ""}`}>A fast, review-focused GitHub client.</Row>
       <button
         className="kv"
         style={{ width: "100%", border: 0, borderBottom: "1px solid var(--border-muted)", background: "none", textAlign: "left", color: "var(--accent)" }}

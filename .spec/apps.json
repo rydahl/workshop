@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/spec.schema.json",
   "title": "Apps",
-  "summary": "The apps on your phone that come from your repositories, kept up to date from their releases.",
+  "summary": "Home: a launcher with the apps built from your repositories, and on the phone, the installed ones kept up to date from their releases.",
   "order": 5.5,
   "stories": [
     {
@@ -9,16 +9,22 @@
       "as": "someone who installs their own apps from GitHub releases",
       "want": "to see which of them have a newer build and update them in one tap",
       "soThat": "I don't hunt through releases and download pages to stay current"
+    },
+    {
+      "id": "US-APP-2",
+      "as": "someone who builds apps for several devices",
+      "want": "one home screen with an icon for every app my repositories build",
+      "soThat": "I can open or get any of them from wherever I am, and see which aren't built for this device yet"
     }
   ],
   "requirements": [
     {
       "id": "APP-1",
-      "text": "The main navigation has an Apps section after Orgs, in the Android app for signed-in users. Elsewhere, and for guests, it isn't offered; opened anyway, its page says it lives on the phone."
+      "text": "On the phone, Apps leads to a page of the installed apps that come from the user's repositories, for signed-in users. Elsewhere, and for guests, that page isn't offered; opened anyway, it says it lives on the phone."
     },
     {
       "id": "APP-2",
-      "text": "It lists the installed apps that come from a repository the user can see that publishes an APK: on its latest release, or else on its newest release with one, prereleases included (rolling builds are often a prerelease, which GitHub never calls latest). Drafts never count. An app is matched by the package name its repository's build files declare (Tauri's identifier, Gradle's applicationId, Expo's package, Capacitor's appId), or because it was installed from one of the repository's releases in Better GitHub. No other installed app is ever shown."
+      "text": "It lists the installed apps that come from a repository the user can see that publishes an APK: on its latest release, or else on its newest release with one, prereleases included (rolling builds are often a prerelease, which GitHub never calls latest). Drafts never count. An app is matched by the package name its repository's build files declare (Tauri's identifier, Gradle's applicationId, Expo's package, Capacitor's appId), or because it was installed from one of the repository's releases in Workshop. No other installed app is ever shown."
     },
     {
       "id": "APP-3",
@@ -26,7 +32,7 @@
     },
     {
       "id": "APP-4",
-      "text": "A newer build is an APK on that release that was uploaded after the app was last installed or updated on the phone, so rolling releases that replace one APK work as well as versioned ones. The APK last installed through Better GitHub counts as up to date until the release has another one or the app changes some other way."
+      "text": "A newer build is an APK on that release that was uploaded after the app was last installed or updated on the phone, so rolling releases that replace one APK work as well as versioned ones. The APK last installed through Workshop counts as up to date until the release has another one or the app changes some other way."
     },
     {
       "id": "APP-5",
@@ -34,7 +40,7 @@
     },
     {
       "id": "APP-6",
-      "text": "APKs, from Apps or from a release, install through Android's PackageInstaller with Better GitHub as their installer, so that from Android 12 Android may install later updates without asking. The app is remembered with the repository it came from, and signing out forgets it. Where the installer can't start, Android's own installer opens the file as before."
+      "text": "APKs, from Apps or from a release, install through Android's PackageInstaller with Workshop as their installer, so that from Android 12 Android may install later updates without asking. The app is remembered with the repository it came from, and signing out forgets it. Where the installer can't start, Android's own installer opens the file as before."
     },
     {
       "id": "APP-7",
@@ -48,6 +54,18 @@
     {
       "id": "APP-9",
       "text": "Under an app, a build on its way shows with its workflow and how long it has run, or that the latest build failed, and opens that run. The building workflow is the one whose run was going when the release's APK was uploaded, on the same branch (or any ref when it publishes from tags); without such a run, a workflow named for Android, APKs or releases. Pull request runs never count. When the build finishes, the app looks at its latest release again."
+    },
+    {
+      "id": "APP-10",
+      "text": "Apps is the first section of the main navigation for signed-in users, and the app opens on it. Guests, who have no apps of their own, open on Repos."
+    },
+    {
+      "id": "APP-11",
+      "text": "Apps is a launcher: an icon and name for every repository the user can see that publishes an executable in a release (an APK, an iOS app, a disk image or macOS app, a Windows installer, a Linux package or AppImage, or an archive named for one of those platforms), from its latest release or else its newest one with that build, prereleases included and drafts never. An app installed on the phone shows its own icon and name; the others show their initial on a color of their own."
+    },
+    {
+      "id": "APP-12",
+      "text": "Apps with a build for this device come first, by name. The others follow under Not built for <device>, greyed out. An installed app opens; an app with a build for this device opens the release with it; a greyed-out one opens its repository."
     }
   ],
   "related": [

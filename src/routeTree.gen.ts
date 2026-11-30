@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
-import { Route as AppsRouteImport } from "./routes/apps";
 import { Route as NotificationsRouteImport } from "./routes/notifications";
 import { Route as OrgsRouteImport } from "./routes/orgs";
 import { Route as ProfileRouteImport } from "./routes/profile";
@@ -19,6 +18,8 @@ import { Route as ReposRouteImport } from "./routes/repos";
 import { Route as SearchRouteImport } from "./routes/search";
 import { Route as SpecsRouteImport } from "./routes/specs";
 import { Route as OwnerIndexRouteImport } from "./routes/$owner/index";
+import { Route as AppsIndexRouteImport } from "./routes/apps/index";
+import { Route as AppsInstalledRouteImport } from "./routes/apps/installed";
 import { Route as SettingsIndexRouteImport } from "./routes/settings/index";
 import { Route as SettingsSectionRouteImport } from "./routes/settings/$section";
 import { Route as OwnerRepoIndexRouteImport } from "./routes/$owner/$repo/index";
@@ -41,11 +42,6 @@ import { Route as OwnerRepoActionsRunsRunIdJobJobIdRouteImport } from "./routes/
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
-  getParentRoute: () => rootRouteImport,
-} as any);
-const AppsRoute = AppsRouteImport.update({
-  id: "/apps",
-  path: "/apps",
   getParentRoute: () => rootRouteImport,
 } as any);
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -86,6 +82,16 @@ const SpecsRoute = SpecsRouteImport.update({
 const OwnerIndexRoute = OwnerIndexRouteImport.update({
   id: "/$owner/",
   path: "/$owner/",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AppsIndexRoute = AppsIndexRouteImport.update({
+  id: "/apps/",
+  path: "/apps/",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AppsInstalledRoute = AppsInstalledRouteImport.update({
+  id: "/apps/installed",
+  path: "/apps/installed",
   getParentRoute: () => rootRouteImport,
 } as any);
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
@@ -184,7 +190,6 @@ const OwnerRepoActionsRunsRunIdJobJobIdRoute =
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
-  "/apps": typeof AppsRoute;
   "/notifications": typeof NotificationsRoute;
   "/orgs": typeof OrgsRoute;
   "/profile": typeof ProfileRoute;
@@ -192,8 +197,10 @@ export interface FileRoutesByFullPath {
   "/repos": typeof ReposRoute;
   "/search": typeof SearchRoute;
   "/specs": typeof SpecsRoute;
+  "/apps/installed": typeof AppsInstalledRoute;
   "/settings/$section": typeof SettingsSectionRoute;
   "/$owner/": typeof OwnerIndexRoute;
+  "/apps/": typeof AppsIndexRoute;
   "/settings/": typeof SettingsIndexRoute;
   "/$owner/$repo/blob": typeof OwnerRepoBlobRoute;
   "/$owner/$repo/compare": typeof OwnerRepoCompareRoute;
@@ -214,7 +221,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
-  "/apps": typeof AppsRoute;
   "/notifications": typeof NotificationsRoute;
   "/orgs": typeof OrgsRoute;
   "/profile": typeof ProfileRoute;
@@ -222,8 +228,10 @@ export interface FileRoutesByTo {
   "/repos": typeof ReposRoute;
   "/search": typeof SearchRoute;
   "/specs": typeof SpecsRoute;
+  "/apps/installed": typeof AppsInstalledRoute;
   "/settings/$section": typeof SettingsSectionRoute;
   "/$owner": typeof OwnerIndexRoute;
+  "/apps": typeof AppsIndexRoute;
   "/settings": typeof SettingsIndexRoute;
   "/$owner/$repo/blob": typeof OwnerRepoBlobRoute;
   "/$owner/$repo/compare": typeof OwnerRepoCompareRoute;
@@ -245,7 +253,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
-  "/apps": typeof AppsRoute;
   "/notifications": typeof NotificationsRoute;
   "/orgs": typeof OrgsRoute;
   "/profile": typeof ProfileRoute;
@@ -253,8 +260,10 @@ export interface FileRoutesById {
   "/repos": typeof ReposRoute;
   "/search": typeof SearchRoute;
   "/specs": typeof SpecsRoute;
+  "/apps/installed": typeof AppsInstalledRoute;
   "/settings/$section": typeof SettingsSectionRoute;
   "/$owner/": typeof OwnerIndexRoute;
+  "/apps/": typeof AppsIndexRoute;
   "/settings/": typeof SettingsIndexRoute;
   "/$owner/$repo/blob": typeof OwnerRepoBlobRoute;
   "/$owner/$repo/compare": typeof OwnerRepoCompareRoute;
@@ -277,7 +286,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | "/"
-    | "/apps"
     | "/notifications"
     | "/orgs"
     | "/profile"
@@ -285,8 +293,10 @@ export interface FileRouteTypes {
     | "/repos"
     | "/search"
     | "/specs"
+    | "/apps/installed"
     | "/settings/$section"
     | "/$owner/"
+    | "/apps/"
     | "/settings/"
     | "/$owner/$repo/blob"
     | "/$owner/$repo/compare"
@@ -307,7 +317,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/"
-    | "/apps"
     | "/notifications"
     | "/orgs"
     | "/profile"
@@ -315,8 +324,10 @@ export interface FileRouteTypes {
     | "/repos"
     | "/search"
     | "/specs"
+    | "/apps/installed"
     | "/settings/$section"
     | "/$owner"
+    | "/apps"
     | "/settings"
     | "/$owner/$repo/blob"
     | "/$owner/$repo/compare"
@@ -337,7 +348,6 @@ export interface FileRouteTypes {
   id:
     | "__root__"
     | "/"
-    | "/apps"
     | "/notifications"
     | "/orgs"
     | "/profile"
@@ -345,8 +355,10 @@ export interface FileRouteTypes {
     | "/repos"
     | "/search"
     | "/specs"
+    | "/apps/installed"
     | "/settings/$section"
     | "/$owner/"
+    | "/apps/"
     | "/settings/"
     | "/$owner/$repo/blob"
     | "/$owner/$repo/compare"
@@ -368,7 +380,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
-  AppsRoute: typeof AppsRoute;
   NotificationsRoute: typeof NotificationsRoute;
   OrgsRoute: typeof OrgsRoute;
   ProfileRoute: typeof ProfileRoute;
@@ -376,8 +387,10 @@ export interface RootRouteChildren {
   ReposRoute: typeof ReposRoute;
   SearchRoute: typeof SearchRoute;
   SpecsRoute: typeof SpecsRoute;
+  AppsInstalledRoute: typeof AppsInstalledRoute;
   SettingsSectionRoute: typeof SettingsSectionRoute;
   OwnerIndexRoute: typeof OwnerIndexRoute;
+  AppsIndexRoute: typeof AppsIndexRoute;
   SettingsIndexRoute: typeof SettingsIndexRoute;
   OwnerRepoBlobRoute: typeof OwnerRepoBlobRoute;
   OwnerRepoCompareRoute: typeof OwnerRepoCompareRoute;
@@ -404,13 +417,6 @@ declare module "@tanstack/react-router" {
       path: "/";
       fullPath: "/";
       preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/apps": {
-      id: "/apps";
-      path: "/apps";
-      fullPath: "/apps";
-      preLoaderRoute: typeof AppsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/notifications": {
@@ -467,6 +473,20 @@ declare module "@tanstack/react-router" {
       path: "/$owner";
       fullPath: "/$owner/";
       preLoaderRoute: typeof OwnerIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/apps/": {
+      id: "/apps/";
+      path: "/apps";
+      fullPath: "/apps/";
+      preLoaderRoute: typeof AppsIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/apps/installed": {
+      id: "/apps/installed";
+      path: "/apps/installed";
+      fullPath: "/apps/installed";
+      preLoaderRoute: typeof AppsInstalledRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/settings/": {
@@ -600,7 +620,6 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppsRoute: AppsRoute,
   NotificationsRoute: NotificationsRoute,
   OrgsRoute: OrgsRoute,
   ProfileRoute: ProfileRoute,
@@ -608,8 +627,10 @@ const rootRouteChildren: RootRouteChildren = {
   ReposRoute: ReposRoute,
   SearchRoute: SearchRoute,
   SpecsRoute: SpecsRoute,
+  AppsInstalledRoute: AppsInstalledRoute,
   SettingsSectionRoute: SettingsSectionRoute,
   OwnerIndexRoute: OwnerIndexRoute,
+  AppsIndexRoute: AppsIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   OwnerRepoBlobRoute: OwnerRepoBlobRoute,
   OwnerRepoCompareRoute: OwnerRepoCompareRoute,

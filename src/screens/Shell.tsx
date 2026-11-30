@@ -2,7 +2,6 @@ import { AppsIcon, GearIcon, OrganizationIcon, PeopleIcon, RepoIcon } from "@pri
 import { useQueryClient } from "@tanstack/react-query";
 import { Outlet, useLocation, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { canManageApps } from "../lib/apps";
 import { useDesktopInput } from "../lib/desktop";
 import { to, useNav } from "../lib/nav";
 import { useSessionApi } from "../lib/session";
@@ -12,9 +11,9 @@ import { Avatar, ErrorView, SkeletonList } from "../components/ui";
 type TabId = "repos" | "orgs" | "apps" | "profile" | "settings";
 
 const TABS: { id: TabId; label: string; path: string; target: ReturnType<(typeof to)[TabId]> }[] = [
+  { id: "apps", label: "Apps", path: "/apps", target: to.apps() },
   { id: "repos", label: "Repos", path: "/repos", target: to.repos() },
   { id: "orgs", label: "Orgs", path: "/orgs", target: to.orgs() },
-  { id: "apps", label: "Apps", path: "/apps", target: to.apps() },
   { id: "profile", label: "You", path: "/profile", target: to.profile() },
   { id: "settings", label: "Settings", path: "/settings", target: to.settings() },
 ];
@@ -80,12 +79,12 @@ function TabBar({ current, rail = false }: { current?: TabId | undefined; rail?:
 
   return (
     <nav className={`main-nav ${rail ? "nav-rail" : "tabbar"}`} aria-label="Main">
-      {rail && <img className="nav-logo" src="/icon.svg" alt="Better GitHub" />}
+      {rail && <img className="nav-logo" src="/icon.svg" alt="Workshop" />}
       {TABS.map((tab) => {
         // Guests belong to no organization.
         if (tab.id === "orgs" && state.status !== "signed-in") return null;
-        // Only the Android app can see and install apps, and finding them takes an account.
-        if (tab.id === "apps" && (state.status !== "signed-in" || !canManageApps())) return null;
+        // Finding apps takes an account.
+        if (tab.id === "apps" && state.status !== "signed-in") return null;
         const active = tab.id === current;
         let icon: ReactNode;
         if (tab.id === "repos") icon = <RepoIcon size={20} />;

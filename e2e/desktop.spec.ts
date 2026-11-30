@@ -33,12 +33,14 @@ test("keyboard shortcuts go to search, back and forward, and to the main section
   await expect(screenTitle(page)).toHaveText("Repositories");
   await page.keyboard.press("Alt+ArrowRight");
   await expect(screenTitle(page)).toHaveText("Search");
-  await page.keyboard.press("Control+3");
+  await page.keyboard.press("Control+4");
   await expect(page.locator(".nav-rail button[aria-current=page]")).toHaveText("You");
-  await page.keyboard.press("Control+2");
+  await page.keyboard.press("Control+3");
   await expect(screenTitle(page)).toHaveText("Organizations");
-  await page.keyboard.press("Control+1");
+  await page.keyboard.press("Control+2");
   await expect(screenTitle(page)).toHaveText("Repositories");
+  await page.keyboard.press("Control+1");
+  await expect(screenTitle(page)).toHaveText("Apps");
   await page.keyboard.press("Control+k");
   await expect(screenTitle(page)).toHaveText("Search");
 });

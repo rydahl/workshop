@@ -1,4 +1,4 @@
-// The apps installed on the phone, and installing APKs so that Better GitHub
+// The apps installed on the phone, and installing APKs so that Workshop
 // is their installer (Apps.kt, `window.GhCommanderApps`). Only Android has the
 // bridge; elsewhere the Apps section isn't offered.
 import { useEffect, useState } from "react";
@@ -116,7 +116,7 @@ export function launchApp(packageName: string): boolean {
 
 // ---------------------------------------------------------------- installs remembered
 
-/** An app installed through Better GitHub: where it came from. */
+/** An app installed through Workshop: where it came from. */
 export const AppLink = z.object({
   owner: z.string(),
   repo: z.string(),

@@ -1,9 +1,9 @@
 ---
 name: release
-description: Ship a new build of Better GitHub (the Android APK and the desktop builds for macOS, Windows and Linux). Use when asked to release, deploy, publish or ship the app, to check whether a build reached the phone or desktop download links, or when the "latest" release looks stale or wrong.
+description: Ship a new build of Workshop (the Android APK and the desktop builds for macOS, Windows and Linux). Use when asked to release, deploy, publish or ship the app, to check whether a build reached the phone or desktop download links, or when the "latest" release looks stale or wrong.
 ---
 
-# Releasing Better GitHub
+# Releasing Workshop
 
 There is no manual release step: **every push to `main` publishes.** Work happens
 directly on `main` (no feature branches needed).

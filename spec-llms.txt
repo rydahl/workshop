@@ -2,7 +2,7 @@
 
 > A spec says what a product is meant to do. It is a `.spec` folder at the root of a repository: one JSON file per part of the product, all following one schema, each with requirements that can be checked against the product. This file is everything an agent needs to read, write and maintain one.
 
-The Better GitHub app shows a spec as an outline, compares two versions of it requirement by requirement, and reviews the spec changes of a pull request. The schema is also at https://raw.githubusercontent.com/madsbuch/better-github/main/schema/spec.schema.json.
+The Workshop app shows a spec as an outline, compares two versions of it requirement by requirement, and reviews the spec changes of a pull request. The schema is also at https://raw.githubusercontent.com/madsbuch/better-github/main/schema/spec.schema.json.
 
 ## Write little
 
