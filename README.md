@@ -541,5 +541,6 @@ schema/               spec.schema.json, generated from lib/spec.ts (`npm run spe
 spec-llms.txt         the spec format for coding agents, generated from lib/specPrompt.ts
 .spec/                this repository's own spec
 app-icon/             icon sources; regenerate with `npx tauri icon app-icon/app-icon.json`
+.github/workflows/    CI, Android and desktop builds; pushes to main publish the `latest` release
 .claude/skills/       procedures: release, android-signing, verify-changes
 ```
