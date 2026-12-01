@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { appReleaseTag, findPublisher, hasUpdate, latestBuild, matchApps, packageIdsFromFiles, pickApk, type BuildRun } from "./appMatch";
-import { APP_BUILD_FILES, APP_IDS } from "./queries";
+import { appReleaseTag, findLocalApp, findPublisher, hasUpdate, latestBuild, matchApps, packageIdsFromFiles, pickApk, productNamesFromFiles, type BuildRun } from "./appMatch";
+import { APP_BUILD_FILES, APP_ICON_FILES, APP_IDS } from "./queries";
 
 describe("packageIdsFromFiles", () => {
   it("reads Gradle's applicationId, in Kotlin and Groovy", () => {
@@ -74,9 +74,28 @@ describe("matchApps", () => {
 });
 
 describe("AppIds", () => {
-  it("reads every build file into one of the fields its schema has (f0 to f8)", () => {
-    expect(APP_BUILD_FILES).toHaveLength(9);
+  it("reads every build file and icon into one of the fields its schema has (f0 to f9, i0 to i11)", () => {
+    expect(APP_BUILD_FILES).toHaveLength(10);
     APP_BUILD_FILES.forEach((path, i) => expect(APP_IDS.source).toContain(`f${i.toString()}: object(expression: "HEAD:${path}")`));
+    expect(APP_ICON_FILES).toHaveLength(12);
+    APP_ICON_FILES.forEach((path, i) => expect(APP_IDS.source).toContain(`i${i.toString()}: object(expression: "HEAD:${path}")`));
+  });
+});
+
+describe("desktop apps", () => {
+  const repo = { name: "workshop", packageIds: ["io.github.madsbuch.ghcommander"], productNames: ["Workshop"] };
+  it("finds an installed app by bundle identifier, then by name", () => {
+    const apps = [
+      { name: "Workshop Pro", id: null },
+      { name: "Something", id: "io.github.madsbuch.ghcommander" },
+    ];
+    expect(findLocalApp(apps, repo)?.name).toBe("Something");
+    expect(findLocalApp([{ name: "work-shop", id: null }], repo)?.name).toBe("work-shop");
+    expect(findLocalApp([{ name: "Workshop Pro", id: "com.other" }], repo)).toBeUndefined();
+  });
+
+  it("reads product names from build files", () => {
+    expect(productNamesFromFiles(['{ "productName": "Workshop", "identifier": "x.y" }', '{ "build": { "productName": "Workshop" } }'])).toEqual(["Workshop"]);
   });
 });
 

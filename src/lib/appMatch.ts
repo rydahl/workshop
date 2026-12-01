@@ -32,6 +32,37 @@ export function packageIdsFromFiles(texts: readonly string[]): string[] {
   return [...ids];
 }
 
+/** The product names the given build files declare (Tauri's and Electron's `productName`). */
+export function productNamesFromFiles(texts: readonly string[]): string[] {
+  const names = new Set<string>();
+  for (const text of texts) {
+    for (const match of text.matchAll(/"productName"\s*:\s*"([^"]+)"/g)) {
+      const name = match[1]?.trim();
+      if (name !== undefined && name !== "") names.add(name);
+    }
+  }
+  return [...names];
+}
+
+/** A name compared loosely: case, spaces and punctuation don't count. */
+export function looseName(name: string): string {
+  return name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * The installed desktop app a repository builds: the one with a bundle identifier its build
+ * files declare, or else one named like its product or the repository itself.
+ */
+export function findLocalApp<L extends { name: string; id: string | null }>(
+  apps: readonly L[],
+  repo: { name: string; packageIds: readonly string[]; productNames: readonly string[] },
+): L | undefined {
+  const byId = apps.find((app) => app.id !== null && repo.packageIds.includes(app.id));
+  if (byId !== undefined) return byId;
+  const names = new Set([...repo.productNames, repo.name].map(looseName).filter((name) => name !== ""));
+  return apps.find((app) => names.has(looseName(app.name)));
+}
+
 export function isApk(name: string): boolean {
   return /\.apk$/i.test(name);
 }

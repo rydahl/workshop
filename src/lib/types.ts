@@ -867,6 +867,7 @@ export const AppReposResult = z.object({
 export type AppReposResult = z.infer<typeof AppReposResult>;
 
 const BuildFile = z.object({ text: z.string().nullable().optional() }).nullable();
+const IconFile = z.object({ oid: z.string().optional(), byteSize: z.number().optional() }).nullable();
 
 export const AppIdsResult = z.object({
   nodes: z.array(
@@ -883,6 +884,19 @@ export const AppIdsResult = z.object({
         f6: BuildFile,
         f7: BuildFile,
         f8: BuildFile,
+        f9: BuildFile,
+        i0: IconFile,
+        i1: IconFile,
+        i2: IconFile,
+        i3: IconFile,
+        i4: IconFile,
+        i5: IconFile,
+        i6: IconFile,
+        i7: IconFile,
+        i8: IconFile,
+        i9: IconFile,
+        i10: IconFile,
+        i11: IconFile,
       }),
     ]).nullable(),
   ),

@@ -1395,6 +1395,7 @@ dependencies = [
 name = "gh-commander"
 version = "0.1.0"
 dependencies = [
+ "plist",
  "reqwest 0.12.28",
  "serde",
  "serde_json",

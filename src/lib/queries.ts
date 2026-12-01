@@ -1142,8 +1142,9 @@ export const APP_REPOS = gql(
 );
 
 /**
- * Where repositories name their Android app (its package name), read as `f0`… in
- * AppIds: Tauri, plain Android, React Native or Flutter, Expo and Capacitor.
+ * Where repositories name their app (its package name or bundle identifier, and
+ * its product name), read as `f0`… in AppIds: Tauri, plain Android, React Native
+ * or Flutter, Expo, Capacitor and Electron.
  */
 export const APP_BUILD_FILES = [
   "src-tauri/tauri.conf.json",
@@ -1155,10 +1156,27 @@ export const APP_BUILD_FILES = [
   "app.json",
   "capacitor.config.json",
   "capacitor.config.ts",
+  "package.json",
+] as const;
+
+/** Where repositories keep their app's icon, best first, read as `i0`… in AppIds. */
+export const APP_ICON_FILES = [
+  "src-tauri/icons/128x128@2x.png",
+  "src-tauri/icons/icon.png",
+  "src-tauri/icons/128x128.png",
+  "src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "assets/icon.png",
+  "assets/images/icon.png",
+  "build/icon.png",
+  "resources/icon.png",
+  "app-icon/app-icon.svg",
+  "icon.png",
 ] as const;
 
 /** How many repositories one AppIds request reads. */
-export const APP_IDS_BATCH = 40;
+export const APP_IDS_BATCH = 25;
 
 export const APP_IDS = gql(
   AppIdsResult,
@@ -1169,6 +1187,7 @@ export const APP_IDS = gql(
       ... on Repository {
         id
         ${APP_BUILD_FILES.map((path, i) => `f${i.toString()}: object(expression: "HEAD:${path}") { ... on Blob { text } }`).join("\n        ")}
+        ${APP_ICON_FILES.map((path, i) => `i${i.toString()}: object(expression: "HEAD:${path}") { ... on Blob { oid byteSize } }`).join("\n        ")}
       }
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assetPlatform, platformBuilds, platformOf } from "./platform";
+import { assetPlatform, pickBuild, platformBuilds, platformOf } from "./platform";
 
 const assets = (...names: string[]) => ({ nodes: names.map((name) => ({ name })) });
 
@@ -46,5 +46,17 @@ describe("platformBuilds", () => {
     ];
     expect(platformBuilds(latest, newest)).toEqual({ android: "v2", windows: "v1" });
     expect(platformBuilds(null, [])).toEqual({});
+  });
+});
+
+describe("pickBuild", () => {
+  const files = (...names: string[]) => names.map((name) => ({ name }));
+  it("picks the likeliest installer for the platform", () => {
+    const assets = files("app-macos-x64.dmg", "app-macos-arm64.dmg", "app-windows-x64-setup.exe", "app_amd64.deb", "app.AppImage", "app.apk");
+    expect(pickBuild(assets, "macos", "app")?.name).toBe("app-macos-arm64.dmg");
+    expect(pickBuild(assets, "windows", "app")?.name).toBe("app-windows-x64-setup.exe");
+    expect(pickBuild(assets, "linux", "app")?.name).toBe("app_amd64.deb");
+    expect(pickBuild(assets, "android", "app")?.name).toBe("app.apk");
+    expect(pickBuild(assets, "ios", "app")).toBeUndefined();
   });
 });

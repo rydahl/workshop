@@ -6,6 +6,7 @@ import { toast } from "./toast";
 import { clearAppLinks } from "./apps";
 import { clearDownloads } from "./downloads";
 import { endGuest, isGuest, startGuest } from "./guest";
+import { clearLauncherOrder } from "./launcher";
 
 type SessionState = { status: "signed-out" } | { status: "guest" } | { status: "signed-in"; session: SessionInfo };
 
@@ -41,6 +42,7 @@ export function SessionProvider({ initial, children }: { initial: SessionInfo | 
       await clearCache().catch(() => undefined);
       clearDownloads();
       clearAppLinks();
+      clearLauncherOrder();
       setState({ status: "signed-out" });
     }
   }, []);

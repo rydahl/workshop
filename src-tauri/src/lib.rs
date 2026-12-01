@@ -3,6 +3,7 @@ mod error;
 mod github;
 #[cfg(test)]
 mod ipc_tests;
+mod local_apps;
 mod store;
 
 use std::path::PathBuf;
@@ -253,6 +254,22 @@ async fn gh_archive_url(
     .await
 }
 
+/// The apps installed on this computer (none on phones), for the launcher.
+#[tauri::command]
+async fn local_apps() -> Vec<local_apps::LocalApp> {
+    tauri::async_runtime::spawn_blocking(local_apps::list)
+        .await
+        .unwrap_or_default()
+}
+
+/// Opens an installed app that `local_apps` lists.
+#[tauri::command]
+async fn local_app_launch(path: String) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || local_apps::launch(&path))
+        .await
+        .map_err(|error| Error::Invalid(error.to_string()))?
+}
+
 /// Registers the app's commands; shared with the IPC tests.
 fn with_commands<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder.invoke_handler(tauri::generate_handler![
@@ -268,6 +285,8 @@ fn with_commands<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
         gh_job_logs,
         gh_asset_url,
         gh_archive_url,
+        local_apps,
+        local_app_launch,
     ])
 }
 

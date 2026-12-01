@@ -10,6 +10,8 @@
 //     ..., "pull", number, ...            one pull request and its tabs
 //     ..., "issue", number, ...
 //     ..., "actions", ...                 workflow runs, jobs and logs
+//     ..., "app-icon", oid                an app's icon (a blob never changes)
+//   ["device", ...]                       what's installed on this computer
 //
 // Invalidating a prefix (e.g. a pull request's) refetches every active query
 // below it, so mutations name what they change with the `affects` helpers at
@@ -49,6 +51,10 @@ export const keys = {
     recentBranches: () => ["viewer", "recent-branches"] as const,
     /** The viewer's repositories that publish an Android app, with its package names (Apps). */
     apps: () => ["viewer", "apps"] as const,
+  },
+  appIcon: (owner: string, repo: string, oid: string) => [...repoBase(owner, repo), "app-icon", oid] as const,
+  device: {
+    localApps: () => ["device", "local-apps"] as const,
   },
   owner: (login: string) => ["owner", login.toLowerCase()] as const,
   guest: {

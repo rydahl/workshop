@@ -288,3 +288,16 @@ fn logout_clears_the_session() {
     assert_eq!(h.invoke("auth_logout", json!({})), Ok(Value::Null));
     assert_eq!(h.invoke("session_get", json!({})), Ok(Value::Null));
 }
+
+#[test]
+fn lists_local_apps_and_launches_only_those() {
+    let h = harness("local-apps");
+    let apps = h.invoke("local_apps", json!({})).unwrap();
+    for app in apps.as_array().expect("a list of apps") {
+        assert!(app["path"].is_string() && app["name"].is_string());
+    }
+    let err = h
+        .invoke("local_app_launch", json!({ "path": "/bin/sh" }))
+        .unwrap_err();
+    assert_eq!(err["kind"], "invalid");
+}

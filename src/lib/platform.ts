@@ -77,3 +77,28 @@ export function platformBuilds(latest: ReleaseFiles | null, newest: readonly Rel
   }
   return builds;
 }
+
+/** What each platform's installers are best taken as, most preferred first. */
+const PREFERRED: Record<Platform, RegExp[]> = {
+  android: [/universal/, /^(?!.*debug)/],
+  ios: [/./],
+  // Most Macs today have Apple silicon; universal builds run on either.
+  macos: [/universal/, /arm64|aarch64/, /\.dmg$/],
+  windows: [/setup\.exe$|\.msi$/, /x64|x86_64|amd64/],
+  linux: [/\.deb$/, /\.appimage$/, /\.rpm$/],
+};
+
+/** The build to install on `platform` from a release's assets, if it has one. */
+export function pickBuild<A extends { name: string }>(assets: readonly A[], platform: Platform, repo: string): A | undefined {
+  const builds = assets.filter((asset) => assetPlatform(asset.name) === platform);
+  const name = repo.toLowerCase();
+  const score = (asset: A) => {
+    const lower = asset.name.toLowerCase();
+    let value = lower.includes(name) ? 1 : 0;
+    for (const [index, pattern] of PREFERRED[platform].entries()) if (pattern.test(lower)) value += 2 ** (PREFERRED[platform].length - index + 1);
+    return value;
+  };
+  let best: A | undefined;
+  for (const build of builds) if (best === undefined || score(build) > score(best)) best = build;
+  return best;
+}

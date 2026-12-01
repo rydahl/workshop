@@ -1055,7 +1055,7 @@ function newPullRest(path: string, method: string, request: RestRequest): unknow
   }
   const blob = /\/git\/blobs\/([0-9a-f]+)$/.exec(path);
   if (blob) {
-    const text = SPEC_OBJECTS.get(group(blob)) ?? SPEC_PICTURE_BYTES.get(group(blob));
+    const text = SPEC_OBJECTS.get(group(blob)) ?? SPEC_PICTURE_BYTES.get(group(blob)) ?? Object.values(APP_ICON_BLOBS).find((icon) => icon.oid === group(blob))?.svg;
     return text === undefined ? NOT_FOUND : { sha: group(blob), content: btoa(text), encoding: "base64" };
   }
   // The tip of a branch, to start a new one from.
@@ -1178,15 +1178,40 @@ const APP_REPOS = [
 const APP_BUILD_FILE_TEXT: Record<string, Record<string, string>> = {
   R_rocket: { f5: 'android {\n  defaultConfig {\n    applicationId "dev.acme.rocket"\n  }\n}\n' },
   R_notes: { f0: '{ "productName": "Notes", "identifier": "dev.octocat.notes" }' },
+  R_workbench: { f0: '{ "productName": "Workbench", "identifier": "dev.acme.workbench" }' },
 };
+
+/** Icons in the repositories (served as blobs by newPullRest): both SVGs in app-icon/ */
+const APP_ICON_BLOBS: Record<string, { field: string; oid: string; svg: string }> = {
+  R_rocket: {
+    field: "i10",
+    oid: "1c0a5e7",
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#cf222e"/><path d="M32 10l10 30H22z" fill="#fff"/></svg>',
+  },
+  R_workbench: {
+    field: "i10",
+    oid: "b3c4d5e",
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1f6feb"/><rect x="14" y="22" width="36" height="22" fill="#fff"/></svg>',
+  },
+};
+
+/** What the fake computer has installed (desktop builds): Workbench, matched by its bundle identifier, and an app from no repository. */
+const LOCAL_APPS = [
+  { path: "/Applications/Workbench.app", name: "Workbench", id: "dev.acme.workbench" },
+  { path: "/Applications/Calculator.app", name: "Calculator", id: "com.apple.calculator" },
+];
 
 function appIdsData(variables: Record<string, unknown>): unknown {
   const ids = Array.isArray(variables.ids) ? variables.ids.map(str) : [];
   return {
     nodes: ids.map((id) => {
       const files = APP_BUILD_FILE_TEXT[id] ?? {};
-      const fields = Object.fromEntries(Array.from({ length: 9 }, (_, i) => `f${i.toString()}`).map((field) => [field, field in files ? { text: files[field] } : null]));
-      return { __typename: "Repository", id, ...fields };
+      const fields = Object.fromEntries(Array.from({ length: 10 }, (_, i) => `f${i.toString()}`).map((field) => [field, field in files ? { text: files[field] } : null]));
+      const icon = APP_ICON_BLOBS[id];
+      const icons = Object.fromEntries(
+        Array.from({ length: 12 }, (_, i) => `i${i.toString()}`).map((field) => [field, icon?.field === field ? { oid: icon.oid, byteSize: icon.svg.length } : null]),
+      );
+      return { __typename: "Repository", id, ...fields, ...icons };
     }),
   };
 }
@@ -1610,5 +1635,11 @@ export function createMockBackend(): Backend {
       delay(target.kind === "asset" ? `https://objects.githubusercontent.com/mock/${target.assetId}` : `https://codeload.github.com/mock/${target.ref}.${target.format}`),
     openUrl: async (url) => console.info("[mock] open", url),
     copyText: async (text) => console.info("[mock] copy", text),
+    localApps: () => delay(LOCAL_APPS),
+    launchLocalApp: async (path) => {
+      console.info("[mock] launch", path);
+      const launched = z.array(z.string()).catch([]).parse(JSON.parse(sessionStorage.getItem("launched-local") ?? "[]"));
+      sessionStorage.setItem("launched-local", JSON.stringify([...launched, path]));
+    },
   };
 }

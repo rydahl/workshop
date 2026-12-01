@@ -61,11 +61,15 @@
     },
     {
       "id": "APP-11",
-      "text": "Apps is a launcher: an icon and name for every repository the user can see that publishes an executable in a release (an APK, an iOS app, a disk image or macOS app, a Windows installer, a Linux package or AppImage, or an archive named for one of those platforms), from its latest release or else its newest one with that build, prereleases included and drafts never. An app installed on the phone shows its own icon and name; the others show their initial on a color of their own."
+      "text": "Apps is a launcher: one grid with an icon and name for every repository the user can see that publishes an executable in a release (an APK, an iOS app, a disk image or macOS app, a Windows installer, a Linux package or AppImage, or an archive named for one of those platforms), from its latest release or else its newest one with that build, prereleases included and drafts never. The icon is the installed app's own on the phone, else the icon in the repository (Tauri's, Android's launcher icon, Expo's or Electron's), else the app's initial on a color of its own. The name is the installed app's, else the product name its build files declare, else the repository's."
     },
     {
       "id": "APP-12",
-      "text": "Apps with a build for this device come first, by name. The others follow under Not built for <device>, greyed out. An installed app opens; an app with a build for this device opens the release with it; a greyed-out one opens its repository."
+      "text": "Tapping an app opens it where it's installed: on the phone, the Android app; on a computer, the app the platform has installed (a macOS app bundle, a Windows Start Menu shortcut, a Linux desktop entry or AppImage) whose bundle identifier the repository declares, or whose name is its product's or the repository's. An app with a build for this device that isn't installed shows a download mark, and tapping it downloads the build (and on the phone, installs it). Apps not built for this device are greyed out, and tapping one says so. The launcher never opens release notes; those are in the repository."
+    },
+    {
+      "id": "APP-13",
+      "text": "Like a phone's home screen, a long press (or right click, or Arrange) starts rearranging: the apps wobble, and an app dragged onto another takes its place. The arrow keys move the focused app. Done, Escape or a tap between apps ends it. The arrangement is kept on the device; new apps join at the end by name, and signing out forgets it."
     }
   ],
   "related": [

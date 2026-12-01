@@ -9,6 +9,7 @@ import type { RestBranch, RestLatestRelease, RestOwner, RestRateLimit, RestRepo,
 import type { RestComparison, RestCreatedPull, RestPullSimple } from "../queries/newPull";
 import type { RestGitTree, RestMergeBase } from "../queries/spec";
 import type { DiffEntry, RestCommit, RestCommitListItem, RestContentFile, RestContentItem, RestContents } from "../queries/repos";
+import type { RestBlob } from "../queries/apps";
 
 type Fits<Api, Schema extends z.ZodType> = Api extends z.input<Schema> ? true : false;
 type Schemas = components["schemas"];
@@ -26,6 +27,9 @@ export const contentFileFits: Fits<Schemas["content-file"], typeof RestContentFi
 // The blob screen also reads symlinks and submodules through the file schema.
 export const contentSymlinkFits: Fits<Schemas["content-symlink"], typeof RestContentFile> = true;
 export const contentSubmoduleFits: Fits<Schemas["content-submodule"], typeof RestContentFile> = true;
+
+// Apps: icons read as blobs.
+export const blobFits: Fits<Schemas["blob"], typeof RestBlob> = true;
 
 // New pull requests.
 export const comparisonFits: Fits<Schemas["commit-comparison"], typeof RestComparison> = true;

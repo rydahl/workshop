@@ -68,6 +68,10 @@ export type DownloadTarget =
   | { kind: "asset"; owner: string; repo: string; assetId: number; browserUrl: string }
   | { kind: "archive"; owner: string; repo: string; ref: string; format: "zip" | "tar" };
 
+/** An app installed on this computer (see src-tauri/src/local_apps.rs). */
+export const LocalApp = z.object({ path: z.string(), name: z.string(), id: z.string().nullable() });
+export type LocalApp = z.infer<typeof LocalApp>;
+
 /** A workflow job's log (see `gh_job_logs` in src-tauri/src/github.rs). */
 export const JobLog = z.object({
   text: z.string(),
@@ -140,6 +144,10 @@ export interface Backend {
   downloadUrl(target: DownloadTarget): Promise<string>;
   openUrl(url: string): Promise<void>;
   copyText(text: string): Promise<void>;
+  /** The apps installed on this computer; none on phones and in a plain browser. */
+  localApps(): Promise<LocalApp[]>;
+  /** Opens an installed app that `localApps` listed. */
+  launchLocalApp(path: string): Promise<void>;
 }
 
 /** Calls a Rust command and parses what it returns with `schema`. */
@@ -186,6 +194,10 @@ const tauriBackend: Backend = {
   async copyText(text) {
     const { writeText } = await import("@tauri-apps/plugin-clipboard-manager");
     await writeText(text);
+  },
+  localApps: () => call("local_apps", z.array(LocalApp)),
+  launchLocalApp: async (path) => {
+    await call("local_app_launch", z.null(), { path });
   },
 };
 
@@ -332,6 +344,11 @@ const browserBackend: Backend = {
   },
   async copyText(text) {
     await navigator.clipboard.writeText(text);
+  },
+  // A web page can neither see nor start the computer's apps.
+  localApps: async () => [],
+  async launchLocalApp() {
+    throw new ApiError("Apps open from the desktop app.", "invalid");
   },
 };
 

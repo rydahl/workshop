@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { z } from "zod";
-import { activeScreen, open, screenTitle, trackErrors } from "./helpers";
+import { activeScreen, boxOf, open, screenTitle, trackErrors } from "./helpers";
 
 const DAY = 24 * 60 * 60_000;
 
@@ -66,11 +66,11 @@ async function stored(page: Page, key: string): Promise<unknown> {
   return JSON.parse(text === null || text === "" ? "null" : text);
 }
 
-test.describe("in a desktop browser on Linux", () => {
+test.describe("in the desktop app on Linux", () => {
   test.use({ userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36" });
 
   // Spec: APP-10, APP-11, APP-12
-  test("Apps is home: a launcher with this device's builds first and the rest greyed out", async ({ page }) => {
+  test("Apps is home: every app in one grid, installed ones open, the rest are greyed out", async ({ page }) => {
     const errors = trackErrors(page);
     await open(page, "/");
     await expect(page).toHaveURL(/#\/apps$/);
@@ -78,41 +78,91 @@ test.describe("in a desktop browser on Linux", () => {
     const navigation = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
     await expect(navigation.getByRole("button")).toHaveText(["Apps", "Repos", "Orgs", "You", "Settings"]);
 
-    // The browser runs on Linux here: only acme/workbench has a build for it.
     const screen = activeScreen(page);
-    const ready = screen.getByRole("group", { name: "Apps for Linux" });
-    await expect(ready.locator(".launcher-label")).toHaveText(["workbench"]);
-    await expect(screen.locator(".group-header")).toHaveText("Not built for Linux · 3");
-    const elsewhere = screen.getByRole("group", { name: "Not built for Linux" });
-    await expect(elsewhere.locator(".launcher-tile.unavailable .launcher-label")).toHaveText(["ledger", "notes", "rocket"]);
+    const grid = screen.getByRole("group", { name: "Apps" });
+    await expect(grid.locator(".launcher-label")).toHaveText(["ledger", "Notes", "rocket", "Workbench"]);
+    await expect(screen.locator(".group-header")).toHaveCount(0);
+    await expect(grid.locator(".launcher-tile.unavailable .launcher-label")).toHaveText(["ledger", "Notes", "rocket"]);
     await expect(screen).not.toContainText("website");
-    await expect(screen).not.toContainText("dotfiles");
-    // Installed apps and updates are an Android matter.
+    await expect(screen).not.toContainText("Calculator");
     await expect(screen.getByRole("link", { name: "Installed apps and updates" })).toHaveCount(0);
+    // Icons come from the repositories; an app without one shows its initial.
+    await expect(grid.locator("[data-app='acme/workbench'] img")).toHaveAttribute("src", /^data:image\/svg\+xml;base64,/);
+    await expect(grid.locator("[data-app='octocat/ledger'] .launcher-monogram")).toHaveText("L");
 
-    // A greyed-out app opens its repository; an available one its release.
-    await elsewhere.getByRole("link", { name: "ledger, not built for Linux" }).click();
-    await expect(screenTitle(page)).toHaveText("ledger");
-    await page.goBack();
-    await ready.getByRole("link", { name: "workbench" }).click();
-    await expect(screenTitle(page)).toHaveText("Rocket 2.0");
+    // Workbench is installed on this computer (matched by its bundle identifier): it opens.
+    await grid.getByRole("button", { name: "Open Workbench" }).click();
+    await expect.poll(async () => stored(page, "launched-local")).toEqual(["/Applications/Workbench.app"]);
+    await grid.getByRole("button", { name: "ledger, not built for Linux" }).click();
+    await expect(page.getByText("ledger isn't built for Linux yet.")).toBeVisible();
+    await expect(screenTitle(page)).toHaveText("Apps");
     expect(errors).toEqual([]);
+  });
+
+  // Spec: APP-13
+  test("apps are arranged by dragging after a long press, or with the keyboard, and stay where they're put", async ({ page }) => {
+    await open(page, "/apps");
+    const screen = activeScreen(page);
+    const labels = screen.locator(".launcher-label");
+    await expect(labels).toHaveText(["ledger", "Notes", "rocket", "Workbench"]);
+
+    // A long press starts rearranging, and the same press drags.
+    const notes = await boxOf(screen.locator("[data-app='octocat/notes']"));
+    const ledger = await boxOf(screen.locator("[data-app='octocat/ledger']"));
+    await page.mouse.move(notes.x + notes.width / 2, notes.y + 20);
+    await page.mouse.down();
+    await expect(screen.getByRole("button", { name: "Done" })).toBeVisible();
+    await page.mouse.move(ledger.x + ledger.width / 2, ledger.y + 20, { steps: 5 });
+    await page.mouse.up();
+    await expect(labels).toHaveText(["Notes", "ledger", "rocket", "Workbench"]);
+    // Tapping an app while rearranging doesn't open it.
+    await screen.getByRole("button", { name: /^Workbench: / }).click();
+    expect(await stored(page, "launched-local")).toBeNull();
+    await screen.getByRole("button", { name: "Done" }).click();
+
+    // From the keyboard: Arrange, then arrow keys move the focused app.
+    await screen.getByRole("button", { name: "Arrange apps" }).click();
+    await screen.getByRole("button", { name: /^Workbench: / }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(labels).toHaveText(["Notes", "Workbench", "ledger", "rocket"]);
+    await page.keyboard.press("Escape");
+    await expect(screen.getByRole("button", { name: "Arrange apps" })).toBeVisible();
+
+    await open(page, "/apps");
+    await expect(activeScreen(page).locator(".launcher-label")).toHaveText(["Notes", "Workbench", "ledger", "rocket"]);
   });
 });
 
 // Spec: APP-11, APP-12
-test("on the phone, installed apps open from the launcher", async ({ page }) => {
+test("on the phone, installed apps open from the launcher with their own icons", async ({ page }) => {
   const errors = trackErrors(page);
   await fakePhone(page);
   await open(page, "/apps");
   const screen = activeScreen(page);
-  await expect(screen.getByRole("group", { name: "Apps for Android" }).locator(".launcher-label")).toHaveText(["Notes", "Rocket"]);
-  await expect(screen.getByRole("group", { name: "Not built for Android" }).locator(".launcher-label")).toHaveText(["ledger", "workbench"]);
-  await screen.getByRole("button", { name: "Open Notes" }).click();
+  const grid = screen.getByRole("group", { name: "Apps" });
+  await expect(grid.locator(".launcher-label")).toHaveText(["ledger", "Notes", "Rocket", "Workbench"]);
+  await expect(grid.locator(".launcher-tile.unavailable .launcher-label")).toHaveText(["ledger", "Workbench"]);
+  await grid.getByRole("button", { name: "Open Notes" }).click();
   expect(strings.parse(await stored(page, "launched"))).toEqual(["dev.octocat.notes"]);
   await screen.getByRole("link", { name: "Installed apps and updates" }).click();
   await expect(screenTitle(page)).toHaveText("Installed apps");
   expect(errors).toEqual([]);
+});
+
+// Spec: APP-11
+test("on the phone, an app with a build but not installed installs with one tap", async ({ page }) => {
+  await fakePhone(page);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("notes-removed") !== null) return;
+    sessionStorage.setItem("notes-removed", "1");
+    const apps: unknown = JSON.parse(sessionStorage.getItem("fake-apps") ?? "[]");
+    if (Array.isArray(apps)) sessionStorage.setItem("fake-apps", JSON.stringify(apps.filter((app: { packageName?: unknown }) => app.packageName !== "dev.octocat.notes")));
+  });
+  await open(page, "/apps");
+  const grid = activeScreen(page).getByRole("group", { name: "Apps" });
+  await grid.getByRole("button", { name: "Install Notes" }).click();
+  await expect.poll(async () => stored(page, "downloads")).toEqual(["notes.apk"]);
 });
 
 // Spec: APP-1, APP-2, APP-3, APP-4, APP-7
